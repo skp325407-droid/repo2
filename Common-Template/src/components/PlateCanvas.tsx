@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FOOD_BY_ID, FOOD_GROUPS, GROUP_BY_ID, FoodGroupId, PlateItem } from '../data/foods';
+import { GROUP_WHY } from '../data/plans';
 import { GroupPercentages } from '../utils/portions';
 
 const CENTER = 200;
@@ -57,6 +58,7 @@ interface PlateCanvasProps {
   items: PlateItem[];
   percentages: GroupPercentages;
   score: number;
+  dark: boolean;
   selectedGroup: FoodGroupId | 'all';
   bounceGroup: FoodGroupId | null;
   onSelectGroup: (group: FoodGroupId | 'all') => void;
@@ -69,6 +71,7 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
   items,
   percentages,
   score,
+  dark,
   selectedGroup,
   bounceGroup,
   onSelectGroup,
@@ -76,7 +79,8 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
   onQuickAdd,
   onDropFood,
 }) => {
-  const [highlightGroup, setHighlightGroup] = React.useState<FoodGroupId | null>(null);
+  const [highlightGroup, setHighlightGroup] = useState<FoodGroupId | null>(null);
+  const [tip, setTip] = useState<{ group: FoodGroupId; x: number; y: number } | null>(null);
 
   // Build cumulative angles from the live percentages (always summing to 100%).
   let cursor = 0;
@@ -101,7 +105,13 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
     <div className="flex flex-col items-center">
       <div className="relative mx-auto aspect-square w-full max-w-[390px] select-none">
         {/* Soft halo behind the plate */}
-        <div className="pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-br from-leaf-100/70 via-white/40 to-citrus-100/50 blur-2xl" />
+        <div
+          className={`pointer-events-none absolute -inset-4 rounded-full blur-2xl ${
+            dark
+              ? 'bg-gradient-to-br from-leaf-800/40 via-slate-900/20 to-citrus-800/30'
+              : 'bg-gradient-to-br from-leaf-100/70 via-white/40 to-citrus-100/50'
+          }`}
+        />
 
         {/* Realistic circular SVG plate */}
         <svg
@@ -118,9 +128,9 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
               <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#2d5f43" floodOpacity="0.22" />
             </filter>
             <radialGradient id="rimGrad" cx="32%" cy="22%" r="85%">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="72%" stopColor="#fcfaf6" />
-              <stop offset="100%" stopColor="#eee9df" />
+              <stop offset="0%" stopColor={dark ? '#334155' : '#ffffff'} />
+              <stop offset="72%" stopColor={dark ? '#283649' : '#fcfaf6'} />
+              <stop offset="100%" stopColor={dark ? '#1e293b' : '#eee9df'} />
             </radialGradient>
             <radialGradient id="sheen" cx="28%" cy="18%" r="85%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.42" />
@@ -144,11 +154,18 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
             cy={CENTER}
             r={192}
             fill="url(#rimGrad)"
-            stroke="#e7e2d7"
+            stroke={dark ? '#475569' : '#e7e2d7'}
             strokeWidth="1.5"
             filter="url(#plateShadow)"
           />
-          <circle cx={CENTER} cy={CENTER} r={175} fill="none" stroke="#e9e4da" strokeWidth="2" />
+          <circle
+            cx={CENTER}
+            cy={CENTER}
+            r={175}
+            fill="none"
+            stroke={dark ? '#475569' : '#e9e4da'}
+            strokeWidth="2"
+          />
 
           {/* Dynamic wedges */}
           <g clipPath="url(#plateClip)">
@@ -162,6 +179,30 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
                 <g
                   key={group.id}
                   className={isBouncing ? 'fp-wedge-bounce' : undefined}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${group.name}: ${pct}% of plate. ${GROUP_WHY[group.id]}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectGroup(selectedGroup === group.id ? 'all' : group.id);
+                    }
+                  }}
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
+                    if (rect) {
+                      setTip({
+                        group: group.id,
+                        x: (e.clientX - rect.left) / rect.width,
+                        y: (e.clientY - rect.top) / rect.height,
+                      });
+                    }
+                    setHighlightGroup(group.id);
+                  }}
+                  onMouseLeave={() => {
+                    setTip(null);
+                    setHighlightGroup(null);
+                  }}
                   onDragOver={(e) => {
                     e.preventDefault();
                     e.dataTransfer.dropEffect = 'copy';
@@ -174,16 +215,18 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
                     e.preventDefault();
                     const foodId = e.dataTransfer.getData('text/plain');
                     setHighlightGroup(null);
+                    setTip(null);
                     if (foodId) onDropFood(foodId, group.id);
                   }}
                   onClick={() => onSelectGroup(selectedGroup === group.id ? 'all' : group.id)}
                   style={{ cursor: 'pointer' }}
                 >
+                  <title>{`${group.name} (${pct}%) — ${GROUP_WHY[group.id]}`}</title>
                   <path
                     d={wedgePath(start, end)}
                     fill={`url(#wedge-${group.id})`}
                     fillOpacity={isActive ? 1 : 0.92}
-                    stroke="#ffffff"
+                    stroke={dark ? '#1e293b' : '#ffffff'}
                     strokeWidth="2.5"
                     className="transition-[fill-opacity] duration-200"
                   />
@@ -283,7 +326,14 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
 
           {/* Center medallion with live balance score */}
           <g pointerEvents="none">
-            <circle cx={CENTER} cy={CENTER} r="34" fill="#ffffff" stroke="#e7e2d7" strokeWidth="2.5" />
+            <circle
+              cx={CENTER}
+              cy={CENTER}
+              r="34"
+              fill={dark ? '#1e293b' : '#ffffff'}
+              stroke={dark ? '#475569' : '#e7e2d7'}
+              strokeWidth="2.5"
+            />
             <text
               x={CENTER}
               y={CENTER - 3}
@@ -291,7 +341,7 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
               dominantBaseline="central"
               fontSize="24"
               fontWeight="800"
-              fill="#2d5f43"
+              fill={dark ? '#9ccdad' : '#2d5f43'}
             >
               {score}
             </text>
@@ -310,6 +360,26 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
           </g>
         </svg>
 
+        {/* Guided hover tooltip explaining each food group */}
+        {tip && (
+          <div
+            role="tooltip"
+            className="pointer-events-none absolute z-30 w-48 -translate-x-1/2 -translate-y-[115%] rounded-xl border border-white bg-white/95 p-2.5 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-900/95"
+            style={{
+              left: `${Math.max(26, Math.min(74, 10 + tip.x * 80))}%`,
+              top: `${10 + tip.y * 80}%`,
+            }}
+          >
+            <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+              {GROUP_BY_ID[tip.group].emoji} {GROUP_BY_ID[tip.group].name} ·{' '}
+              {percentages[tip.group]}%
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+              {GROUP_WHY[tip.group]}
+            </p>
+          </div>
+        )}
+
         {/* Floating quick-add badges around the rim */}
         {QUICK_BADGES.map(({ foodId }, idx) => {
           const food = FOOD_BY_ID[foodId];
@@ -323,7 +393,7 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
               onClick={() => onQuickAdd(foodId)}
               title={`Quick add ${food.name}`}
               aria-label={`Quick add ${food.name}`}
-              className="fp-float group absolute z-20 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-white text-2xl shadow-[0_6px_18px_rgba(45,95,67,0.18)] transition duration-200 hover:scale-[1.15] hover:shadow-lg sm:h-12 sm:w-12 sm:text-[26px]"
+              className="fp-float group absolute z-20 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-white text-2xl shadow-[0_6px_18px_rgba(45,95,67,0.18)] transition duration-200 hover:scale-[1.15] hover:shadow-lg focus-visible:ring-4 focus-visible:ring-leaf-300 dark:border-slate-700 dark:bg-slate-800 sm:h-12 sm:w-12 sm:text-[26px]"
               style={{ ...pos, animationDelay: `${idx * 0.35}s` }}
             >
               <span className="drop-shadow-sm">{food.emoji}</span>
@@ -337,18 +407,20 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
         })}
       </div>
 
-      <p className="mt-5 text-center text-xs font-medium text-slate-400">
-        Tap a floating badge to quick-add · Drag foods from the tray onto a wedge · Tap any food on
-        the plate to remove it
+      <p className="mt-5 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+        Hover a slice for tips · Tap a floating badge to quick-add · Drag foods from the tray · Tap
+        any food on the plate to remove it
       </p>
 
       {/* Drag-and-drop quick tray */}
-      <div className="mt-4 w-full rounded-2xl border border-sand-200/80 bg-sand-50/70 p-3">
+      <div className="mt-4 w-full rounded-2xl border border-sand-200/80 bg-sand-50/70 p-3 dark:border-slate-700 dark:bg-slate-800/60">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
             🧺 Quick Drag Tray
           </span>
-          <span className="text-[10px] font-medium text-slate-400">drag to matching wedge</span>
+          <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+            drag to matching wedge
+          </span>
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {QUICK_TRAY.map((foodId) => {
@@ -367,7 +439,7 @@ export const PlateCanvas: React.FC<PlateCanvasProps> = ({
                 onDragEnd={() => setHighlightGroup(null)}
                 onClick={() => onQuickAdd(food.id)}
                 title={`Drag ${food.name} onto ${group.name}, or click to add`}
-                className="flex cursor-grab items-center gap-1.5 rounded-xl border border-white bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-soft active:cursor-grabbing"
+                className="flex cursor-grab items-center gap-1.5 rounded-xl border border-white bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-soft active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-leaf-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
                 <span className="text-base leading-none">{food.emoji}</span>
                 <span>{food.name}</span>
