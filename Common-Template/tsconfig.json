@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "src/App.tsx",
+    "src/main.tsx",
+    "src/data/foods.ts",
+    "src/components/PlateCanvas.tsx",
+    "src/components/FoodPantry.tsx",
+    "src/components/Header.tsx",
+    "src/components/SavedPlates.tsx",
+    "src/components/PortionControls.tsx",
+    "src/components/ProjectInfoFooter.tsx",
+    "src/components/PlateSplitControls.tsx",
+    "src/utils/portions.ts"
+  ]
+}

@@ -1,0 +1,102 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-sand-50 text-slate-800;
+    background-image:
+      radial-gradient(circle at 8% 0%, rgba(225, 241, 230, 0.75), transparent 38%),
+      radial-gradient(circle at 95% 8%, rgba(255, 239, 217, 0.7), transparent 34%),
+      radial-gradient(circle at 70% 95%, rgba(228, 241, 250, 0.65), transparent 38%);
+    background-attachment: fixed;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-leaf-200;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-leaf-300;
+  }
+}
+
+@layer components {
+  .fp-card {
+    @apply rounded-3xl border border-white/90 bg-white/90 shadow-card backdrop-blur-sm;
+  }
+
+  .fp-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-4 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .fp-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+}
+
+@keyframes fp-pop {
+  0% { transform: scale(0.6) rotate(-12deg); opacity: 0; }
+  70% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes fp-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+
+@keyframes fp-slide-up {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fp-token-pop {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes fp-wedge-bounce {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.035); }
+  65% { transform: scale(0.99); }
+}
+
+.fp-pop {
+  animation: fp-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fp-float {
+  animation: fp-float 5s ease-in-out infinite;
+}
+
+.fp-slide-up {
+  animation: fp-slide-up 0.28s ease-out both;
+}
+
+.fp-token-pop {
+  animation: fp-token-pop 0.28s ease-out both;
+}
+
+.fp-wedge-bounce {
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  animation: fp-wedge-bounce 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-pop, .fp-float, .fp-slide-up, .fp-token-pop, .fp-wedge-bounce {
+    animation: none;
+  }
+}

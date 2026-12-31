@@ -1,0 +1,5 @@
+Common-Template/.git/
+Common-Template/node_modules/
+Common-Template/dist/
+.DS_Store
+*.local
