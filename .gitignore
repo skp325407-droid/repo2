@@ -1,5 +1,11 @@
 Common-Template/.git/
 Common-Template/node_modules/
 Common-Template/dist/
+Common-Template/android/.gradle/
+Common-Template/android/build/
+Common-Template/android/app/build/
+Common-Template/android/local.properties
+Common-Template/android/app/src/main/assets/www/
+Common-Template/apk/*.apk
 .DS_Store
 *.local

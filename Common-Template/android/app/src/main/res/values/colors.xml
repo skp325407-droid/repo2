@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="leaf_deep">#2d5f43</color>
+    <color name="sand_bg">#faf7f0</color>
+    <color name="leaf_light">#9fd6ae</color>
+    <color name="citrus">#f9d07b</color>
+    <color name="coral">#ffaca0</color>
+    <color name="sky">#a7d6ee</color>
+</resources>

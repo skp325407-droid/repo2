@@ -48,7 +48,10 @@ src/
     portions.ts                Locked-group rebalancing math that always sums to 100%
     nutrition.ts               Proportion-based nutrition estimates & macro shares
 tailwind.config.js             Custom color tokens, font families, shadows & dark mode
-vite.config.ts                 Vite + React plugin config
+vite.config.ts                 Vite + React plugin config (relative base for Android assets)
+android/                       Native Android WebView shell (Gradle + AGP 9.3.1)
+scripts/build-apk.ps1          Builds web bundle and packages the installable APK
+apk/platebuilder-1.0.0.apk     Generated release APK (signed with debug key)
 ```
 
 ## Interactive Visual Plate (Phase 2)
@@ -101,4 +104,14 @@ npm install        # install dependencies
 npm run dev        # start the Vite dev server (http://localhost:5173)
 npm run build      # type-check and produce a production build in dist/
 npm run preview    # preview the production build
+npm run build:apk  # build the installable Android APK into apk/platebuilder-1.0.0.apk (Windows)
 ```
+
+## Android APK
+
+`android/` is a minimal native Android WebView shell (package `edu.bca.platebuilder`,
+minSdk 24, targetSdk 36) that bundles the built SPA into `assets/www` and serves it from a
+virtual HTTPS origin so ES modules and `localStorage` work offline. Run `npm run build:apk`
+to produce `apk/platebuilder-1.0.0.apk`, then install with
+`adb install -r apk\platebuilder-1.0.0.apk`. The release build uses the debug signing config
+for sideloading; configure a production keystore before publishing to a store.
