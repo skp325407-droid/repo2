@@ -116,7 +116,9 @@ to produce `apk/platebuilder-1.0.0.apk` and `public/PlateBuilder.apk`, then inst
 `adb install -r apk\platebuilder-1.0.0.apk`. The release build uses the debug signing config
 for sideloading; configure a production keystore before publishing to a store.
 
-**Direct download in the web app:** the APK is served at `/PlateBuilder.apk` with MIME type
-`application/vnd.android.package-archive`. On Android, tap **Download Android APK** (hero),
-the **📲 APK** button in the header, or the **Install APK** banner shown to Android visitors,
-then open the downloaded file to install (allow "Install unknown apps" if prompted).
+**Direct download in the web app:** the download buttons point to the public HTTPS file
+(`https://raw.githubusercontent.com/skp325407-droid/repo2/main/Common-Template/public/PlateBuilder.apk`)
+so Android can install it from any network, with a "local copy" fallback served at
+`/PlateBuilder.apk` (`application/vnd.android.package-archive`) for offline / same-Wi-Fi use.
+Tap **Download Android APK** (hero), the **📲 APK** button in the header, or the **Install APK**
+banner on Android, then open the downloaded file (allow "Install unknown apps" if prompted).

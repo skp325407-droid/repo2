@@ -54,7 +54,10 @@ import {
 const STORAGE_KEY = 'freshplate-items-v1';
 const SETTINGS_KEY = 'freshplate-settings-v1';
 const DARK_KEY = 'freshplate-dark-v1';
-const APK_URL = './PlateBuilder.apk';
+// Public HTTPS download works on Android from any network (no LAN/Wi-Fi needed).
+const APK_URL =
+  'https://raw.githubusercontent.com/skp325407-droid/repo2/main/Common-Template/public/PlateBuilder.apk';
+const APK_LOCAL_URL = './PlateBuilder.apk';
 
 interface Settings {
   percentages: GroupPercentages;
@@ -556,6 +559,14 @@ export default function App() {
                 className="fp-btn bg-leaf-600 text-xs text-white shadow-sm hover:bg-leaf-700 focus-visible:ring-leaf-200"
               >
                 <span>⬇️</span> Install APK
+              </a>
+              <a
+                href={APK_LOCAL_URL}
+                download="PlateBuilder.apk"
+                title="Download from this server (same Wi-Fi / offline)"
+                className="rounded-lg px-2 py-1.5 text-xs font-bold text-leaf-800 underline decoration-leaf-300 hover:bg-leaf-100 dark:text-leaf-200 dark:hover:bg-leaf-800"
+              >
+                local copy
               </a>
               <button
                 type="button"

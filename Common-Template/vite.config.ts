@@ -7,7 +7,7 @@ function apkDownloadPlugin(): Plugin {
   const apkMiddleware = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     if (req.url?.split('?')[0].toLowerCase().endsWith('.apk')) {
       res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-      res.setHeader('Content-Disposition', 'inline; filename="PlateBuilder.apk"');
+      res.setHeader('Content-Disposition', 'attachment; filename="PlateBuilder.apk"');
     }
     next();
   };
