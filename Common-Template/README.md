@@ -112,6 +112,11 @@ npm run build:apk  # build the installable Android APK into apk/platebuilder-1.0
 `android/` is a minimal native Android WebView shell (package `edu.bca.platebuilder`,
 minSdk 24, targetSdk 36) that bundles the built SPA into `assets/www` and serves it from a
 virtual HTTPS origin so ES modules and `localStorage` work offline. Run `npm run build:apk`
-to produce `apk/platebuilder-1.0.0.apk`, then install with
+to produce `apk/platebuilder-1.0.0.apk` and `public/PlateBuilder.apk`, then install with
 `adb install -r apk\platebuilder-1.0.0.apk`. The release build uses the debug signing config
 for sideloading; configure a production keystore before publishing to a store.
+
+**Direct download in the web app:** the APK is served at `/PlateBuilder.apk` with MIME type
+`application/vnd.android.package-archive`. On Android, tap **Download Android APK** (hero),
+the **📲 APK** button in the header, or the **Install APK** banner shown to Android visitors,
+then open the downloaded file to install (allow "Install unknown apps" if prompted).

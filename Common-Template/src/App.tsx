@@ -54,6 +54,7 @@ import {
 const STORAGE_KEY = 'freshplate-items-v1';
 const SETTINGS_KEY = 'freshplate-settings-v1';
 const DARK_KEY = 'freshplate-dark-v1';
+const APK_URL = './PlateBuilder.apk';
 
 interface Settings {
   percentages: GroupPercentages;
@@ -157,6 +158,9 @@ export default function App() {
   });
   const [recsOpen, setRecsOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
+  const [androidBanner, setAndroidBanner] = useState(
+    () => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)
+  );
   const [confettiTrigger, setConfettiTrigger] = useState(0);
   const [sliding, setSliding] = useState(false);
   const slidingTimer = useRef<number | null>(null);
@@ -517,6 +521,7 @@ export default function App() {
         dark={dark}
         onToggleDark={() => setDark((d) => !d)}
         onSurpriseMe={surpriseMe}
+        apkUrl={APK_URL}
       />
 
       {/* Print report header */}
@@ -531,6 +536,39 @@ export default function App() {
       </div>
 
       <main id="top" className="mx-auto max-w-[1440px] px-4 pb-28 pt-8 sm:px-6 lg:px-8">
+        {androidBanner && (
+          <div className="no-print fp-slide-up mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-leaf-200 bg-leaf-50/90 p-4 dark:border-leaf-800 dark:bg-leaf-900/40">
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">📲</span>
+              <div>
+                <p className="text-sm font-bold text-leaf-900 dark:text-leaf-100">
+                  Install PlateBuilder on Android
+                </p>
+                <p className="text-xs text-leaf-800/80 dark:text-leaf-200/80">
+                  Download the 0.8 MB APK and tap it to install (allow “Install unknown apps” if prompted).
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href={APK_URL}
+                download="PlateBuilder.apk"
+                className="fp-btn bg-leaf-600 text-xs text-white shadow-sm hover:bg-leaf-700 focus-visible:ring-leaf-200"
+              >
+                <span>⬇️</span> Install APK
+              </a>
+              <button
+                type="button"
+                onClick={() => setAndroidBanner(false)}
+                aria-label="Dismiss Android install banner"
+                className="rounded-lg px-2 py-1 text-sm font-bold text-leaf-700 hover:bg-leaf-100 dark:text-leaf-200 dark:hover:bg-leaf-800"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
         {activeTab === 'builder' && (
           <>
             {/* Hero */}
@@ -550,6 +588,14 @@ export default function App() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5">
+                <a
+                  href={APK_URL}
+                  download="PlateBuilder.apk"
+                  title="Download the Android APK (0.8 MB)"
+                  className="fp-btn bg-leaf-600 text-xs text-white shadow-card shadow-leaf-200 hover:bg-leaf-700 focus-visible:ring-leaf-200"
+                >
+                  <span>📲</span> Download Android APK
+                </a>
                 <div className="flex items-center gap-2 rounded-2xl border border-white bg-white/90 px-3.5 py-2.5 shadow-card dark:border-slate-700 dark:bg-slate-900/90">
                   <span className="text-xl">🥦</span>
                   <span className="text-xs font-bold text-slate-700 dark:text-slate-200">

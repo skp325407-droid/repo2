@@ -54,8 +54,12 @@ try {
   if (-not (Test-Path $built)) { throw "Expected APK not found at $built" }
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $apkOut) | Out-Null
   Copy-Item -LiteralPath $built -Destination $apkOut -Force
+  $webApk = Join-Path $template 'public\PlateBuilder.apk'
+  New-Item -ItemType Directory -Force -Path (Split-Path -Parent $webApk) | Out-Null
+  Copy-Item -LiteralPath $built -Destination $webApk -Force
   $size = [Math]::Round((Get-Item $apkOut).Length / 1MB, 2)
   Write-Output "==> APK ready: $apkOut ($size MB)"
+  Write-Output "==> Web download ready: $webApk"
 } finally {
   Pop-Location
 }

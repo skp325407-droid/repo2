@@ -16,6 +16,7 @@ interface HeaderProps {
   dark: boolean;
   onToggleDark: () => void;
   onSurpriseMe: () => void;
+  apkUrl: string;
 }
 
 function PlateLogo() {
@@ -46,6 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
   dark,
   onToggleDark,
   onSurpriseMe,
+  apkUrl,
 }) => {
   return (
     <header className="sticky top-0 z-40 border-b border-white/80 bg-white/85 backdrop-blur-lg dark:border-slate-700 dark:bg-slate-900/90">
@@ -63,6 +65,16 @@ export const Header: React.FC<HeaderProps> = ({
         </a>
 
         <div className="flex items-center gap-2">
+          <a
+            href={apkUrl}
+            download="PlateBuilder.apk"
+            title="Download PlateBuilder Android APK"
+            aria-label="Download PlateBuilder Android APK"
+            className="fp-btn bg-leaf-600 px-3 py-2 text-xs text-white shadow-sm shadow-leaf-200 hover:bg-leaf-700 focus-visible:ring-leaf-200 sm:px-3.5"
+          >
+            <span>📲</span>
+            <span className="hidden sm:inline">APK</span>
+          </a>
           <button
             type="button"
             onClick={onToggleDark}

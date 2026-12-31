@@ -7,5 +7,6 @@ Common-Template/android/app/build/
 Common-Template/android/local.properties
 Common-Template/android/app/src/main/assets/www/
 Common-Template/apk/*.apk
+!Common-Template/public/PlateBuilder.apk
 .DS_Store
 *.local
